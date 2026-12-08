@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPanic AI — Ton pote surdoué avant les partiels</title>
+  <!-- Tailwind CSS pour un design moderne instantané -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .hidden { display: none !important; }
+    /* Styles dynamiques injectés par app.js */
+    .section-block { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .section-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .section-block h3 { color: #38bdf8; font-weight: 700; font-size: 1.08rem; margin-bottom: 0.4rem; }
+    .trap-box { background: rgba(244, 63, 94, 0.1); border-left: 4px solid #f43f5e; padding: 1rem 1.25rem; border-radius: 0.75rem; margin-top: 1rem; color: #fecdd3; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .score-badge { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 0.4rem 1rem; border-radius: 9999px; font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .quiz-item { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+    .quiz-question { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.9rem; color: #f8fafc; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-btn { text-align: left; background: rgba(30, 41, 59, 0.8); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); padding: 0.75rem 1rem; border-radius: 0.75rem; font-weight: 500; transition: all 0.18s; }
+    .option-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.12); border-color: #38bdf8; transform: translateX(3px); }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #a7f3d0; }
+    .option-btn.wrong { background: rgba(244, 63, 94, 0.22); border-color: #f43f5e; color: #fecdd3; }
+    .explanation { margin-top: 0.85rem; font-size: 0.9rem; color: #cbd5e1; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); padding: 0.85rem 1rem; border-radius: 0.75rem; }
+    details.exo-card { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 1rem; padding: 1.2rem; margin-bottom: 1rem; }
+    details.exo-card summary { cursor: pointer; font-weight: 700; color: #38bdf8; margin-top: 0.5rem; }
+    .exo-solution { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px dashed rgba(255,255,255,0.15); white-space: pre-line; color: #e2e8f0; }
+    .tab-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6) !important; color: white !important; border-color: transparent !important; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35); }
+    .podcast-script { white-space: pre-line; line-height: 1.75; color: #e2e8f0; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#070b14] text-slate-100 selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+
+  <!-- Halo lumineux en arrière-plan -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-indigo-600/20 blur-[130px] rounded-full"></div>
+    <div class="absolute top-1/2 right-0 w-[400px] h-[400px] bg-cyan-500/10 blur-[120px] rounded-full"></div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <!-- En-tête -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-xl shadow-lg shadow-indigo-500/25">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">
+              ExamPanic<span class="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">AI</span>
+            </h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+              Beta
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Ton tuteur surdoué la veille des partiels</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <select id="language-select" aria-label="Choisir la langue"
+          class="bg-slate-900/90 border border-slate-700/80 text-slate-200 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <option value="fr" selected>🇫🇷 Français</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="pl">🇵🇱 Polski</option>
+        </select>
+
+        <button id="toggle-api-btn" type="button"
+          class="bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <span>🔑</span> <span>Clé API</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panneau Clé API -->
+    <section id="api-panel" class="hidden mb-8 bg-slate-900/80 backdrop-blur-xl border border-indigo-500/30 rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Connecte ton cerveau IA gratuit (Google Gemini)</h3>
+          <p id="api-help-text" class="text-sm text-slate-400 mt-1">
+            Va sur <a href="https://aistudio.google.com" target="_blank" class="text-cyan-400 underline hover:text-cyan-300">aistudio.google.com</a>, clique sur <strong>Create API key</strong> et colle-la ici. Sans clé, le mode démo s'active automatiquement.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 mt-4">
+        <input type="password" id="api-key-input" placeholder="Colle ta clé AIzaSy... ici"
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <button id="save-api-btn" type="button"
+          class="bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-95 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition">
+          Sauvegarder
+        </button>
+      </div>
+      <small id="api-status" class="block mt-2 text-emerald-400 font-medium"></small>
+    </section>
+
+    <!-- Carte Formulaire Principal -->
+    <main>
+      <section class="bg-slate-900/70 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl mb-8">
+        <div class="max-w-2xl mb-6">
+          <h2 id="hero-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+            Partiel demain ? On sauve ta note en 30 secondes.
+          </h2>
+          <p id="hero-subtitle" class="text-slate-400 text-sm sm:text-base mt-2">
+            Entre juste ta matière (et tes notes si tu en as) : l'IA te prépare l'essentiel, un quiz infini, des exos corrigés et un podcast à écouter.
+          </p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="subject-input" id="subject-label" class="block text-sm font-semibold text-slate-300 mb-2">
+              Matière & Niveau
+            </label>
+            <input type="text" id="subject-input"
+              placeholder="Ex : Algèbre linéaire (Matrices), Droit administratif, Programmation C++..."
+              class="w-full bg-slate-950/90 border border-slate-700/80 rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition" />
+          </div>
+
+          <div>
+            <label for="notes-input" id="notes-label" class="block text-sm font-semibold text-slate-300 mb-2">
+              Notes de cours / Chapitre précis (optionnel)
+            </label>
+            <textarea id="notes-input" rows="3"
+              placeholder="Colle ici un extrait de cours, un plan ou des mots-clés du prof pour cibler encore mieux..."
+              class="w-full bg-slate-950/90 border border-slate-700/80 rounded-2xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"></textarea>
+          </div>
+
+          <button id="generate-btn" type="button"
+            class="w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:brightness-110 text-white font-bold text-base py-4 rounded-2xl shadow-xl shadow-indigo-600/25 transition transform active:scale-[0.99]">
+            🚀 Générer mon kit de survie
+          </button>
+        </div>
+      </section>
+
+      <!-- Loader -->
+      <div id="loader" class="hidden text-center py-12">
+        <div class="w-12 h-12 border-4 border-slate-800 border-t-cyan-400 rounded-full animate-spin mx-auto mb-4"></div>
+        <p id="loader-text" class="text-slate-300 font-medium animate-pulse">
+          Ton pote intello compile les meilleurs exos et prépare ton podcast...
+        </p>
+      </div>
+
+      <!-- Résultats -->
+      <section id="results-section" class="hidden space-y-5">
+        <!-- Barre d'onglets -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-900/80 p-2 rounded-2xl border border-slate-800">
+          <button class="tab-btn active py-3 px-3 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition" data-tab="summary" id="tab-summary">
+            🔥 L'Essentiel (24h)
+          </button>
+          <button class="tab-btn py-3 px-3 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition" data-tab="quiz" id="tab-quiz">
+            🎯 Quiz Infini
+          </button>
+          <button class="tab-btn py-3 px-3 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition" data-tab="exercises" id="tab-exercises">
+            🧠 Exos Type Exam
+          </button>
+          <button class="tab-btn py-3 px-3 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition" data-tab="podcast" id="tab-podcast">
+            🎧 Podcast Audio
+          </button>
+        </div>
+
+        <!-- Onglet 1 : Résumé -->
+        <div id="panel-summary" class="tab-panel bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+
+        <!-- Onglet 2 : Quiz -->
+        <div id="panel-quiz" class="tab-panel hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div class="quiz-header">
+            <span id="quiz-score" class="score-badge">Score : 0 / 0</span>
+            <button id="more-quiz-btn" type="button"
+              class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold px-4 py-2 rounded-xl border border-slate-700 transition">
+              + Nouvelles questions
+            </button>
+          </div>
+          <div id="quiz-container"></div>
+        </div>
+
+        <!-- Onglet 3 : Exercices -->
+        <div id="panel-exercises" class="tab-panel hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+
+        <!-- Onglet 4 : Podcast -->
+        <div id="panel-podcast" class="tab-panel hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-5 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">🎙️ Épisode Express</span>
+              <h3 id="podcast-title" class="text-lg font-bold text-white mt-0.5">Résumé Audio</h3>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button id="play-podcast-btn" type="button"
+                class="bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 hover:opacity-95 transition">
+                ▶️ Écouter
+              </button>
+              <button id="stop-podcast-btn" type="button"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-700 transition">
+                ⏹️ Stop
+              </button>
+            </div>
+          </div>
+          <div id="podcast-script" class="podcast-script"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
